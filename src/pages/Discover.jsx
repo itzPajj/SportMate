@@ -123,7 +123,7 @@ function Discover({
                   Running: "🏃",
                   Cycling: "🚴",
                   Swimming: "🏊",
-                  "Table Tennis": "🏓",
+                  "Padel": "🏓",
                 }[sport]}
               </span>
               {sport}

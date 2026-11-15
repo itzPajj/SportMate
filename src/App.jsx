@@ -26,9 +26,40 @@ function App() {
   const [selectedChat, setSelectedChat] = useState(null);
   const [chatMessages, setChatMessages] = useState({});
   const [draftMessage, setDraftMessage] = useState("");
+
   const [profilePhoto, setProfilePhoto] = useState(
     () => localStorage.getItem("sportmate-profile-photo") || "",
   );
+
+  const [profileData, setProfileData] = useState(() => {
+    try {
+      const savedProfile = localStorage.getItem("sportmate-profile-data");
+
+      return savedProfile
+        ? {
+            name: "Guest User",
+            age: "22",
+            bio: "Cari partner buat main rutin dan seru-seruan bareng!",
+            sports: ["Badminton", "Futsal", "Running"],
+            ...JSON.parse(savedProfile),
+          }
+        : {
+            name: "Guest User",
+            age: "22",
+            bio: "Cari partner buat main rutin dan seru-seruan bareng!",
+            sports: ["Badminton", "Futsal", "Running"],
+            bio: "Cari partner buat main rutin dan seru-seruan bareng!",
+          };
+    } catch {
+      return {
+        name: "Guest User",
+        age: "22",
+        location: "Yogyakarta",
+        bio: "Cari partner buat main rutin dan seru-seruan bareng!",
+      };
+    }
+  });
+
   const [imageToCrop, setImageToCrop] = useState(null);
   const [photoError, setPhotoError] = useState("");
   const [searchPlayer, setSearchPlayer] = useState("");
@@ -42,6 +73,10 @@ function App() {
       localStorage.setItem("sportmate-profile-photo", profilePhoto);
     else localStorage.removeItem("sportmate-profile-photo");
   }, [profilePhoto]);
+
+  useEffect(() => {
+    localStorage.setItem("sportmate-profile-data", JSON.stringify(profileData));
+  }, [profileData]);
 
   const visiblePlayers = useMemo(() => {
     return players.filter((player) => {
@@ -237,8 +272,8 @@ function App() {
               size="sm"
             />
             <span>
-              <strong>Guest User</strong>
-              <small>Yogyakarta</small>
+              <strong>{profileData.name}</strong>
+              <small>{selectedLocation}</small>
             </span>
             <span className="more-dots">···</span>
           </button>
@@ -355,6 +390,12 @@ function App() {
 
           {activePage === "Profile" && (
             <Profile
+              profileData={profileData}
+              setProfileData={setProfileData}
+              selectedLocation={selectedLocation}
+              setSelectedLocation={setSelectedLocation}
+              indonesiaLocations={indonesiaLocations}
+              sports={sports}
               profilePhoto={profilePhoto}
               handlePhotoChange={handlePhotoChange}
               connected={connected}

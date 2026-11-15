@@ -1849,3 +1849,77 @@ select:focus-visible {
 .discover-player-photo {
   z-index: 0;
 }
+
+
+/* =================================
+   PROFILE - MOBILE RESPONSIVE FIX
+================================= */
+
+@media (max-width: 768px) {
+  .profile-page {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .profile-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 16px;
+  }
+
+  .profile-summary {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+    flex: none;
+  }
+
+  .profile-form-panel {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .profile-summary-body {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  .profile-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+
+  .profile-tabs button {
+    min-width: 0;
+    padding: 12px 6px;
+    white-space: nowrap;
+  }
+
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-grid label {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .form-grid .full-field {
+    grid-column: auto;
+  }
+}

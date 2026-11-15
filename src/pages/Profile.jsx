@@ -1,7 +1,13 @@
-
+import { useState } from "react";
 import Avatar from "../components/Avatar";
 
 function Profile({
+  profileData,
+  setProfileData,
+  selectedLocation,
+  setSelectedLocation,
+  indonesiaLocations,
+  sports,
   profilePhoto,
   handlePhotoChange,
   connected,
@@ -11,6 +17,45 @@ function Profile({
   setNotice,
   notice,
 }) {
+  const [activeTab, setActiveTab] = useState("edit");
+
+  const [formData, setFormData] = useState(() => ({
+    ...profileData,
+    location: selectedLocation,
+    sports: profileData.sports || [],
+  }));
+
+  function updateField(field, value) {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  }
+
+  function toggleProfileSport(sport) {
+    setFormData((prev) => ({
+      ...prev,
+      sports: prev.sports.includes(sport)
+        ? prev.sports.filter((item) => item !== sport)
+        : [...prev.sports, sport],
+    }));
+  }
+
+  function saveProfile() {
+    if (!formData.name.trim()) {
+      setNotice("Nama tidak boleh kosong.");
+      return;
+    }
+
+    setProfileData({
+      ...formData,
+      name: formData.name.trim(),
+    });
+
+    setSelectedLocation(formData.location);
+    setNotice("Profil berhasil disimpan!");
+  }
+
   return (
     <section className="profile-page">
       <div className="page-heading">
@@ -47,11 +92,13 @@ function Profile({
               </label>
             </div>
 
-            <h2>Guest User</h2>
-            <p>22 tahun · Yogyakarta</p>
+            <h2>{formData.name || "Guest User"}</h2>
+            <p>
+              {formData.age || "22"} tahun · {formData.location}
+            </p>
 
             <p className="profile-bio">
-              Cari partner buat main rutin dan seru-seruan bareng!
+              {formData.bio || "Belum ada bio."}
             </p>
 
             <div className="profile-stats">
@@ -64,7 +111,7 @@ function Profile({
                 <small>Chat</small>
               </span>
               <span>
-                <b>3</b>
+                <b>{formData.sports.length}</b>
                 <small>Olahraga</small>
               </span>
             </div>
@@ -73,95 +120,180 @@ function Profile({
 
         <div className="profile-form-panel">
           <div className="profile-tabs">
-            <button className="active">✎ Edit Profil</button>
-            <button>♧ Olahraga</button>
-            <button>♙ Privasi</button>
-            <button>♧ Notifikasi</button>
-          </div>
-
-          <h2>Foto profil</h2>
-          <p className="form-help">
-            Gunakan foto yang jelas agar partner mudah mengenalimu.
-          </p>
-
-          <div className="photo-actions">
-            <label className="secondary-button">
-              Pilih foto
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoChange}
-              />
-            </label>
-
-            {profilePhoto && (
-              <button
-                className="secondary-button danger"
-                onClick={() => setProfilePhoto("")}
-              >
-                Hapus foto
-              </button>
-            )}
-          </div>
-
-          {photoError && (
-            <p className="error-text" role="alert">
-              {photoError}
-            </p>
-          )}
-
-          <div className="form-divider" />
-
-          <h2>Informasi pribadi</h2>
-          <p className="form-help">
-            Informasi ini akan membantu partner mengenalmu.
-          </p>
-
-          <div className="form-grid">
-            <label>
-              Nama
-              <input defaultValue="Guest User" />
-            </label>
-
-            <label>
-              Usia
-              <input defaultValue="22" type="number" />
-            </label>
-
-            <label className="full-field">
-              Lokasi
-              <select defaultValue="Yogyakarta">
-                <option>Yogyakarta</option>
-                <option>Sleman</option>
-                <option>Bantul</option>
-                <option>Depok</option>
-                <option>Jakarta Selatan</option>
-              </select>
-            </label>
-
-            <label className="full-field">
-              Bio singkat
-              <textarea
-                defaultValue="Cari partner buat main rutin dan seru-seruan bareng!"
-                maxLength={150}
-              />
-            </label>
-          </div>
-
-          <div className="form-footer">
             <button
-              className="primary-button"
-              onClick={() =>
-                setNotice(
-                  "Tampilan profil berhasil diperbarui di prototype."
-                )
-              }
+              className={activeTab === "edit" ? "active" : ""}
+              onClick={() => {
+                setActiveTab("edit");
+                setNotice("");
+              }}
             >
-              ✓ Simpan perubahan
+              ✎ Edit Profil
+            </button>
+
+            <button
+              className={activeTab === "sports" ? "active" : ""}
+              onClick={() => {
+                setActiveTab("sports");
+                setNotice("");
+              }}
+            >
+              ♧ Olahraga
             </button>
           </div>
 
-          {notice && <p className="notice">{notice}</p>}
+          {activeTab === "edit" && (
+            <>
+              <h2>Foto profil</h2>
+              <p className="form-help">
+                Gunakan foto yang jelas agar partner mudah mengenalimu.
+              </p>
+
+              <div className="photo-actions">
+                <label className="secondary-button">
+                  Pilih foto
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoChange}
+                  />
+                </label>
+
+                {profilePhoto && (
+                  <button
+                    className="secondary-button danger"
+                    onClick={() => setProfilePhoto("")}
+                  >
+                    Hapus foto
+                  </button>
+                )}
+              </div>
+
+              {photoError && (
+                <p className="error-text" role="alert">
+                  {photoError}
+                </p>
+              )}
+
+              <div className="form-divider" />
+
+              <h2>Informasi pribadi</h2>
+              <p className="form-help">
+                Informasi ini akan membantu partner mengenalmu.
+              </p>
+
+              <div className="form-grid">
+                <label>
+                  Nama
+                  <input
+                    value={formData.name}
+                    onChange={(e) =>
+                      updateField("name", e.target.value)
+                    }
+                  />
+                </label>
+
+                <label>
+                  Usia
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.age}
+                    onChange={(e) =>
+                      updateField("age", e.target.value)
+                    }
+                  />
+                </label>
+
+                <label className="full-field">
+                  Lokasi
+                  <select
+                    value={formData.location}
+                    onChange={(e) => {
+                      updateField("location", e.target.value);
+                      setSelectedLocation(e.target.value);
+                    }}
+                  >
+                    {indonesiaLocations.map((location) => (
+                      <option key={location} value={location}>
+                        {location}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="full-field">
+                  Bio singkat
+                  <textarea
+                    value={formData.bio}
+                    onChange={(e) =>
+                      updateField("bio", e.target.value)
+                    }
+                    maxLength={150}
+                  />
+                  <small>{formData.bio.length}/150 karakter</small>
+                </label>
+              </div>
+
+              <div className="form-footer">
+                <button
+                  className="primary-button"
+                  onClick={saveProfile}
+                >
+                  ✓ Simpan perubahan
+                </button>
+              </div>
+            </>
+          )}
+
+          {activeTab === "sports" && (
+            <>
+              <h2>Olahraga favorit</h2>
+              <p className="form-help">
+                Pilih olahraga yang kamu sukai atau sering kamu mainkan.
+                Partner bisa melihat pilihan olahraga ini di profilmu.
+              </p>
+
+              <div className="sport-chips">
+                {sports.map((sport) => {
+                  const selected = formData.sports.includes(sport);
+
+                  return (
+                    <button
+                      key={sport}
+                      type="button"
+                      className={`sport-chip ${
+                        selected ? "selected" : ""
+                      }`}
+                      aria-pressed={selected}
+                      onClick={() => toggleProfileSport(sport)}
+                    >
+                      {selected ? "✓ " : "+ "}
+                      {sport}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="form-help">
+                {formData.sports.length} olahraga dipilih.
+              </p>
+
+              <div className="form-footer">
+                <button
+                  className="primary-button"
+                  onClick={saveProfile}
+                >
+                  ✓ Simpan olahraga
+                </button>
+              </div>
+            </>
+          )}
+
+          {notice && (
+            <p className="notice" role="status">
+              {notice}
+            </p>
+          )}
         </div>
       </div>
     </section>
