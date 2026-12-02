@@ -1,4 +1,3 @@
-
 import Avatar from "../components/Avatar";
 
 function Discover({
@@ -11,7 +10,7 @@ function Discover({
   setLocationOpen,
   locationSearch,
   setLocationSearch,
-  filteredLocations,
+  filteredLocations,  
   selectedSports,
   setSelectedSports,
   sports,
@@ -37,7 +36,7 @@ function Discover({
             Halo, Arya! Cuaca cerah, pas buat olahraga ☀️
           </p>
           <h1>
-            Cari partner, <span>gas main!</span>
+            Match. Play. <span>Connect!</span>
           </h1>
         </div>
 
@@ -69,9 +68,7 @@ function Discover({
                 {filteredLocations.map((location) => (
                   <button
                     key={location}
-                    className={
-                      selectedLocation === location ? "chosen" : ""
-                    }
+                    className={selectedLocation === location ? "chosen" : ""}
                     onClick={() => {
                       setSelectedLocation(location);
                       setLocationOpen(false);
@@ -97,9 +94,7 @@ function Discover({
           <h2>Mau main apa?</h2>
           <span>pilih olahraga</span>
 
-          <button onClick={() => setSelectedSports([])}>
-            ↶ Reset
-          </button>
+          <button onClick={() => setSelectedSports([])}>↶ Reset</button>
         </div>
 
         <div className="sport-chips">
@@ -113,18 +108,20 @@ function Discover({
               onClick={() => toggleSport(sport)}
             >
               <span>
-                {{
-                  Badminton: "🏸",
-                  Futsal: "⚽",
-                  Basketball: "🏀",
-                  Football: "⚽",
-                  Tennis: "🎾",
-                  Volleyball: "🏐",
-                  Running: "🏃",
-                  Cycling: "🚴",
-                  Swimming: "🏊",
-                  "Padel": "🏓",
-                }[sport]}
+                {
+                  {
+                    Badminton: "🏸",
+                    Futsal: "⚽",
+                    Basketball: "🏀",
+                    Football: "⚽",
+                    Tennis: "🎾",
+                    Volleyball: "🏐",
+                    Running: "🏃",
+                    Cycling: "🚴",
+                    Swimming: "🏊",
+                    Padel: "🏓",
+                  }[sport]
+                }
               </span>
               {sport}
             </button>
@@ -136,8 +133,7 @@ function Discover({
         <section className="discover-stage">
           <div className="stage-topline">
             <strong>
-              {visiblePlayers.length}{" "}
-              <span>player cocok di sekitarmu</span>
+              {visiblePlayers.length} <span>player cocok di sekitarmu</span>
             </strong>
 
             <span className="stage-controls">
@@ -155,31 +151,23 @@ function Discover({
                 onPointerCancel={handleSwipeEnd}
                 style={{
                   transform: `translateX(${swipeOffset}px) rotate(${swipeOffset * 0.04}deg)`,
-                  transition: isSwiping
-                    ? "none"
-                    : "transform 0.3s ease",
+                  transition: isSwiping ? "none" : "transform 0.3s ease",
                   touchAction: "pan-y",
                   cursor: isSwiping ? "grabbing" : "grab",
                 }}
               >
                 {swipeOffset > 40 && (
-                  <div className="swipe-indicator swipe-like">
-                    CONNECT
-                  </div>
+                  <div className="swipe-indicator swipe-like">CONNECT</div>
                 )}
 
                 {swipeOffset < -40 && (
-                  <div className="swipe-indicator swipe-nope">
-                    SKIP
-                  </div>
+                  <div className="swipe-indicator swipe-nope">SKIP</div>
                 )}
 
                 <div className="discover-photo">
                   <div className="photo-overlay-top">
                     <span>📍 {currentPlayer.distance}</span>
-                    <span className="level-pill">
-                      {currentPlayer.level}
-                    </span>
+                    <span className="level-pill">{currentPlayer.level}</span>
                   </div>
 
                   <img
@@ -193,13 +181,12 @@ function Discover({
 
                   <div className="discover-player-info">
                     <h2>
-                      {currentPlayer.name},{" "}
-                      <span>{currentPlayer.age}</span>
+                      {currentPlayer.name}, <span>{currentPlayer.age}</span>
                     </h2>
 
                     <p>
-                      📍 {currentPlayer.location} ·{" "}
-                      {currentPlayer.distance} dari kamu
+                      📍 {currentPlayer.location} · {currentPlayer.distance}{" "}
+                      dari kamu
                     </p>
 
                     <div className="discover-sports">
@@ -220,17 +207,14 @@ function Discover({
                   ✕
                 </button>
 
-                <button
-                  className="connect-button"
-                  onClick={handleConnect}
-                >
+                <button className="connect-button" onClick={handleConnect}>
                   ↗ <span>Connect</span>
                 </button>
               </div>
 
               <p className="connect-hint">
-                ⚡ Connect = langsung masuk ke halaman Player kamu.
-                Nggak perlu nunggu match.
+                ⚡ Connect = langsung masuk ke halaman Player kamu. Nggak perlu
+                nunggu match.
               </p>
             </div>
           ) : (
@@ -239,8 +223,8 @@ function Discover({
               <h3>Semua pemain sudah kamu lihat!</h3>
 
               <p>
-                Coba ubah lokasi atau pilihan olahraga untuk
-                menemukan partner baru.
+                Coba ubah lokasi atau pilihan olahraga untuk menemukan partner
+                baru.
               </p>
 
               <button
@@ -250,8 +234,8 @@ function Discover({
 
                   setPlayers(
                     demoPlayers.filter(
-                      (p) => !connected.some((c) => c.id === p.id)
-                    )
+                      (p) => !connected.some((c) => c.id === p.id),
+                    ),
                   );
                 }}
               >
@@ -318,9 +302,7 @@ function Discover({
               <b>1</b>
               <span>
                 <strong>Swipe kanan</strong>
-                <small>
-                  Profil langsung masuk ke halaman Player kamu.
-                </small>
+                <small>Profil langsung masuk ke halaman Player kamu.</small>
               </span>
             </div>
 
@@ -328,9 +310,7 @@ function Discover({
               <b>2</b>
               <span>
                 <strong>Sapa lewat Chat</strong>
-                <small>
-                  Atur jadwal dan lapangan bareng partner baru.
-                </small>
+                <small>Atur jadwal dan lapangan bareng partner baru.</small>
               </span>
             </div>
 
@@ -338,9 +318,7 @@ function Discover({
               <b>3</b>
               <span>
                 <strong>Gas main!</strong>
-                <small>
-                  Ketemu, olahraga, dan bangun circle baru.
-                </small>
+                <small>Ketemu, olahraga, dan bangun circle baru.</small>
               </span>
             </div>
           </section>

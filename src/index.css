@@ -27,6 +27,37 @@ body {
   min-width: 320px;
   background: #f5f5ef;
 }
+
+.sportmate-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 65px;
+  flex-shrink: 0;
+}
+
+.sportmate-logo-image {
+  display: block;
+  width: auto;
+  height: 65px;
+  max-width: 130px;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Tampilan mobile */
+@media (max-width: 600px) {
+  .sportmate-logo {
+    height: 65px;
+  }
+
+  .sportmate-logo-image {
+    height: 46px;
+    max-width: 110px;
+  }
+}
+
 button,
 input,
 textarea,
@@ -207,6 +238,30 @@ select:focus-visible {
 .mobile-nav {
   display: none;
 }
+
+/* FIX: Mobile Navbar tetap menempel di bawah layar */
+@media (max-width: 760px) {
+  .mobile-nav {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+
+    width: 100%;
+    z-index: 9999;
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+
+    box-sizing: border-box;
+  }
+
+  .main-content {
+    padding-bottom: 100px;
+  }
+}
+
 .page-heading {
   display: flex;
   align-items: center;
@@ -823,6 +878,7 @@ select:focus-visible {
 }
 .level-label {
   margin-top: 8px;
+  margin-bottom: 8px;
   font-size: 9px;
   color: #999;
 }
@@ -1548,9 +1604,139 @@ select:focus-visible {
   .player-card-content h3 {
     font-size: 14px;
   }
+
+  /* PLAYER CARD MENU */
+  .player-card {
+    position: relative;
+  }
+
+  .player-card-menu {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 20;
+  }
+
+  .player-card-menu-trigger {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    background: rgba(20, 25, 22, 0.75);
+    color: white;
+    font-size: 23px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+
+  .player-card-menu-trigger:hover {
+    background: #b8ff32;
+    color: #151916;
+  }
+
+  .player-card-menu-dropdown {
+    position: absolute;
+    top: 42px;
+    right: 0;
+    width: 190px;
+    padding: 6px;
+    background: #202720;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .player-card-menu-dropdown button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: white;
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .player-card-menu-dropdown button:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .player-card-menu-dropdown .delete-option {
+    color: #ff7777;
+  }
+
+  /* PINNED PLAYER - subtle indicator */
+
+  .player-pin-indicator {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+
+    width: 27px;
+    height: 27px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 50%;
+
+    font-size: 13px !important;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
   .find-more-card {
     min-height: 120px;
   }
+
+  .player-card-actions {
+    display: flex;
+    gap: 8px;
+    width: 70%;
+    margin-top: auto;
+    padding-top: 12px;
+  }
+
+  .player-card-actions button {
+    flex: 1;
+    min-width: 0;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: none;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .player-card-actions .chat-player-button {
+    background: #202720;
+    color: white;
+  }
+
+  .player-card-actions .play-together-button {
+    background: #b8ff32;
+    color: #151916;
+    width: 100%;
+  }
+
+  .player-card-actions button:hover {
+    transform: translateY(-1px);
+  }
+
   .chat-page {
     display: block;
     height: auto;
@@ -1850,7 +2036,6 @@ select:focus-visible {
   z-index: 0;
 }
 
-
 /* =================================
    PROFILE - MOBILE RESPONSIVE FIX
 ================================= */
@@ -1922,4 +2107,850 @@ select:focus-visible {
   .form-grid .full-field {
     grid-column: auto;
   }
+}
+
+/* PLAY TOGETHER MODAL */
+
+.play-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(12, 16, 13, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.play-modal {
+  width: 100%;
+  max-width: 490px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 20px 60px #0003;
+}
+
+.play-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 22px;
+}
+
+.play-modal-header h2 {
+  margin: 8px 0 4px;
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.play-modal-header p {
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+}
+
+.play-modal-close {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f2ee;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.play-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.play-modal form > label,
+.play-form-row label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #333;
+}
+
+.play-modal label span {
+  color: #999;
+  font-weight: 400;
+}
+
+.play-modal input:not([type="checkbox"]),
+.play-modal select,
+.play-modal textarea {
+  width: 100%;
+  min-height: 43px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #e3e5df;
+  border-radius: 10px;
+  background: #fafbf8;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.play-modal input:focus,
+.play-modal select:focus,
+.play-modal textarea:focus {
+  border-color: #8dbb37;
+}
+
+.play-modal textarea {
+  resize: vertical;
+}
+
+.play-modal-header .hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #c7ff36;
+  color: #202720;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.play-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.play-modal-actions button {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.play-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.play-form-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.play-invite-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 135px;
+  overflow-y: auto;
+  padding: 10px;
+  border: 1px solid #e3e5df;
+  border-radius: 12px;
+}
+
+.play-invite-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.play-invite-item input {
+  width: 16px;
+  height: 16px;
+  accent-color: #8dbb37;
+}
+
+.play-invite-item small {
+  margin-left: auto;
+  color: #6a9828;
+}
+
+.play-invite-list > p {
+  color: #888;
+  font-size: 12px;
+}
+
+.play-cancel-button {
+  background: #f0f1ed;
+  color: #444;
+}
+
+.play-create-button {
+  background: #b8ff32;
+  color: #151916;
+}
+
+@media (max-width: 480px) {
+  .play-modal {
+    padding: 19px;
+    border-radius: 19px;
+  }
+
+  .play-modal-overlay {
+    align-items: center;
+    padding: 12px;
+  }
+}
+
+/* ================================
+   SPORTMATE PRO - PROFILE SETTINGS
+================================ */
+
+.profile-settings {
+  width: 100%;
+}
+
+.pro-card {
+  margin-top: 22px;
+  padding: 24px;
+  border-radius: 20px;
+  background: #202720;
+  color: white;
+  overflow: hidden;
+  position: relative;
+}
+
+.pro-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pro-kicker {
+  display: inline-block;
+  color: #c7ff36;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.pro-card-header h2 {
+  margin: 10px 0 0;
+  font-size: 26px;
+  color: white;
+}
+
+.pro-crown {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: #c7ff36;
+  color: #202720;
+  font-size: 27px;
+}
+
+.pro-card > p {
+  max-width: 440px;
+  margin: 14px 0 22px;
+  color: #d0d6cb;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.pro-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.pro-benefits > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: white;
+}
+
+.pro-benefits > div span {
+  color: #c7ff36;
+  font-weight: 900;
+}
+
+.pro-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 15px;
+  border-radius: 13px;
+  background: #303a30;
+}
+
+.pro-status > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pro-status small {
+  color: #b8c0b4;
+  font-size: 11px;
+}
+
+.pro-status strong {
+  color: white;
+  font-size: 14px;
+}
+
+.pro-upgrade-button {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 12px;
+  background: #c7ff36;
+  color: #202720;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.pro-upgrade-button:hover {
+  background: #b5ef26;
+  transform: translateY(-1px);
+}
+
+.pro-active-message {
+  margin-top: 20px;
+  padding: 13px;
+  border-radius: 11px;
+  background: #354b2a;
+  color: #c7ff36;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pro-demo-note {
+  display: block;
+  margin-top: 13px;
+  color: #aeb7aa;
+  font-size: 10px;
+  text-align: center;
+}
+
+.pro-card.pro-active {
+  border: 1px solid #c7ff36;
+}
+
+@media (max-width: 600px) {
+  .pro-card {
+    padding: 19px;
+  }
+
+  .pro-card-header h2 {
+    font-size: 23px;
+  }
+
+  .pro-status {
+    padding: 12px;
+  }
+}
+
+/* =================================
+   MOBILE NAVIGATION - 5 MENU
+================================= */
+
+@media (max-width: 600px) {
+  .mobile-nav {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    justify-content: stretch;
+    width: 100%;
+    gap: 0;
+    padding: 8px 4px;
+    box-sizing: border-box;
+  }
+
+  .mobile-nav .nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding: 8px 2px;
+    gap: 5px;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+
+  .mobile-nav .nav-icon {
+    display: block;
+    line-height: 1;
+  }
+
+  .mobile-nav .nav-link > span:not(.nav-icon) {
+    font-size: 10px;
+    text-align: center;
+  }
+}
+
+/* ================================
+   ACTIVITY PAGE
+================================ */
+
+.activity-page {
+  width: 100%;
+}
+
+.activity-heading {
+  margin-bottom: 30px;
+}
+
+.activity-kicker {
+  color: #8aa91c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.activity-heading h1 {
+  margin: 8px 0;
+  font-size: 30px;
+  font-weight: 800;
+  color: #202720;
+}
+
+.activity-heading p {
+  margin: 0;
+  color: #777d74;
+  font-size: 13px;
+}
+
+.activity-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.activity-section-heading h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.activity-section-heading > span {
+  color: #777d74;
+  font-size: 12px;
+}
+
+.activity-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.activity-card {
+  padding: 20px;
+  border: 1px solid #e9ebe4;
+  border-radius: 18px;
+  background: white;
+}
+
+.activity-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.activity-sport {
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #eff8d9;
+  color: #536d13;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.activity-status {
+  color: #668d1c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.activity-card h3 {
+  margin: 18px 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.activity-description {
+  margin: 0 0 16px;
+  color: #777d74;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.activity-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px 0;
+  border-top: 1px solid #eff0eb;
+  border-bottom: 1px solid #eff0eb;
+}
+
+.activity-details div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #555c52;
+  font-size: 12px;
+}
+
+.activity-participants {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 15px;
+  color: #4e554b;
+  font-size: 12px;
+}
+
+.activity-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  padding: 30px;
+  border: 1px dashed #dfe3d7;
+  border-radius: 18px;
+  background: white;
+  text-align: center;
+}
+
+.activity-empty-icon {
+  font-size: 38px;
+}
+
+.activity-empty h3 {
+  margin: 14px 0 6px;
+  font-size: 17px;
+}
+
+.activity-empty p {
+  max-width: 300px;
+  margin: 0;
+  color: #777d74;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .activity-heading h1 {
+    font-size: 25px;
+  }
+
+  .activity-list {
+    grid-template-columns: 1fr;
+  }
+
+  .activity-card {
+    padding: 17px;
+  }
+}
+
+/* ================================
+   BOOKING PAGE
+================================ */
+
+.booking-page {
+  width: 100%;
+}
+
+.booking-heading {
+  margin-bottom: 25px;
+}
+
+.booking-kicker {
+  color: #8aa91c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.booking-heading h1 {
+  margin: 8px 0;
+  color: #202720;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.booking-heading p {
+  margin: 0;
+  color: #777d74;
+  font-size: 13px;
+}
+
+.booking-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.booking-filters > input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #e3e6dc;
+  border-radius: 12px;
+  background: white;
+  outline: none;
+}
+
+.booking-filters > input:focus {
+  border-color: #9aca16;
+  box-shadow: 0 0 0 3px rgba(199, 255, 54, 0.18);
+}
+
+.booking-sport-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.booking-sport-filters button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid #e4e7de;
+  border-radius: 20px;
+  background: white;
+  color: #596052;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.booking-sport-filters button.selected {
+  border-color: #c7ff36;
+  background: #c7ff36;
+  color: #202720;
+  font-weight: 750;
+}
+
+.booking-result-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.booking-result-heading h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.booking-result-heading span {
+  color: #777d74;
+  font-size: 12px;
+}
+
+.booking-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.venue-card {
+  overflow: hidden;
+  border: 1px solid #e9ebe4;
+  border-radius: 18px;
+  background: white;
+}
+
+.venue-image-wrap {
+  position: relative;
+  height: 180px;
+  background: #e9ebe4;
+}
+
+.venue-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.venue-availability {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 7px 10px;
+  border-radius: 20px;
+  background: white;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.venue-availability.available {
+  color: #4f7610;
+}
+
+.venue-availability.unavailable {
+  color: #b34b42;
+}
+
+.venue-card-body {
+  padding: 16px;
+}
+
+.venue-card-category {
+  color: #78951c;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.venue-card-body h3 {
+  margin: 7px 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.venue-location {
+  margin: 0;
+  color: #777d74;
+  font-size: 11px;
+}
+
+.venue-facilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 13px;
+}
+
+.venue-facilities span {
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #f2f4ee;
+  color: #60675b;
+  font-size: 9px;
+}
+
+.venue-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid #eff0eb;
+}
+
+.venue-card-bottom > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.venue-card-bottom strong {
+  font-size: 14px;
+  color: #202720;
+}
+
+.venue-card-bottom small {
+  color: #777d74;
+  font-size: 10px;
+}
+
+.venue-card-bottom button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 9px;
+  background: #c7ff36;
+  color: #202720;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.venue-card-bottom button:disabled {
+  background: #e8eae4;
+  color: #8b9085;
+  cursor: not-allowed;
+}
+
+.booking-empty {
+  padding: 50px 20px;
+  border: 1px dashed #dfe3d7;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.booking-empty p {
+  color: #777d74;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .booking-heading h1 {
+    font-size: 25px;
+  }
+
+  .booking-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .venue-image-wrap {
+    height: 190px;
+  }
+}
+
+.play-selected-venue,
+.play-payment-section,
+.play-split-info {
+  padding: 14px;
+  margin: 10px 0 16px;
+  border-radius: 14px;
+  background: #f5f5ef;
+}
+
+.play-selected-venue p,
+.play-split-info p {
+  margin: 5px 0;
+  color: #666;
+  font-size: 13px;
+}
+
+.play-payment-section h3 {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+
+.play-price-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+.pro-discount {
+  color: #719900;
+}
+
+.play-price-total {
+  padding-top: 12px;
+  border-top: 1px solid #ddd;
+  font-size: 15px;
 }

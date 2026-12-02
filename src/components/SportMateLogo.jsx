@@ -1,10 +1,12 @@
+
 function SportMateLogo() {
   return (
-    <div className="brand">
-      <span className="brand-mark">ϟ</span>
-      <span>
-        Sport<span>Mate</span>
-      </span>
+    <div className="sportmate-logo">
+      <img
+        src={`${import.meta.env.BASE_URL}images/LogoSportMate.png`}
+        alt="SportMate"
+        className="sportmate-logo-image"
+      />
     </div>
   );
 }

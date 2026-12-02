@@ -6,13 +6,26 @@ import { sports } from "./data/sport";
 
 import Avatar from "./components/Avatar";
 import SportMateLogo from "./components/SportMateLogo";
+import PlayTogetherModal from "./components/PlayTogetherModal";
 import Navbar from "./components/Navbar";
 
 import Player from "./pages/Player";
 import Chat from "./pages/Chat";
-
 import Discover from "./pages/Discover";
 import Profile from "./pages/Profile";
+import Activity from "./pages/Activity";
+
+import Booking from "./pages/Booking";
+import { demoVenues } from "./data/venues";
+
+function getTodayJakarta() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
 
 function App() {
   const [activePage, setActivePage] = useState("Discover");
@@ -26,6 +39,14 @@ function App() {
   const [selectedChat, setSelectedChat] = useState(null);
   const [chatMessages, setChatMessages] = useState({});
   const [draftMessage, setDraftMessage] = useState("");
+  const [playTogetherOpen, setPlayTogetherOpen] = useState(false);
+  const [selectedPlayPlayer, setSelectedPlayPlayer] = useState(null);
+  const [activities, setActivities] = useState([]);
+  const [selectedVenue, setSelectedVenue] = useState(null);
+
+  const [isPro, setIsPro] = useState(() => {
+    return localStorage.getItem("sportmate-pro") === "true";
+  });
 
   const [profilePhoto, setProfilePhoto] = useState(
     () => localStorage.getItem("sportmate-profile-photo") || "",
@@ -68,6 +89,30 @@ function App() {
   const [playerNotification, setPlayerNotification] = useState(false);
   const [chatNotification, setChatNotification] = useState(false);
 
+  const [pinnedPlayerIds, setPinnedPlayerIds] = useState([]);
+
+  const [dailyConnect, setDailyConnect] = useState(() => {
+    const today = getTodayJakarta();
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("sportmate-daily-connect"));
+
+      if (saved?.date === today) {
+        return {
+          date: today,
+          count: Number(saved.count) || 0,
+        };
+      }
+    } catch {
+      // Jika data Local Storage tidak valid, mulai dari nol.
+    }
+
+    return {
+      date: today,
+      count: 0,
+    };
+  });
+
   useEffect(() => {
     if (profilePhoto)
       localStorage.setItem("sportmate-profile-photo", profilePhoto);
@@ -77,6 +122,17 @@ function App() {
   useEffect(() => {
     localStorage.setItem("sportmate-profile-data", JSON.stringify(profileData));
   }, [profileData]);
+
+  useEffect(() => {
+    localStorage.setItem("sportmate-pro", String(isPro));
+  }, [isPro]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      "sportmate-daily-connect",
+      JSON.stringify(dailyConnect),
+    );
+  }, [dailyConnect]);
 
   const visiblePlayers = useMemo(() => {
     return players.filter((player) => {
@@ -101,17 +157,11 @@ function App() {
       .includes(searchPlayer.toLowerCase()),
   );
 
-  function toggleSport(sport) {
-    setSelectedSports((prev) =>
-      prev.includes(sport)
-        ? prev.filter((item) => item !== sport)
-        : [...prev, sport],
-    );
-  }
-
   const filteredLocations = indonesiaLocations.filter((location) =>
     location.toLowerCase().includes(locationSearch.toLowerCase()),
   );
+
+  const connectionLimit = isPro ? Infinity : 10;
 
   function changePage(page) {
     setActivePage(page);
@@ -131,10 +181,34 @@ function App() {
     }
   }
 
+  function toggleSport(sport) {
+    setSelectedSports((prev) =>
+      prev.includes(sport)
+        ? prev.filter((item) => item !== sport)
+        : [...prev, sport],
+    );
+  }
+
   function openChat(playerId) {
     setSelectedChat(playerId);
     setMobileChatOpen(true);
     changePage("Chat");
+  }
+
+  function handleOpenPlayTogether(player) {
+    setSelectedPlayPlayer(player);
+    setPlayTogetherOpen(true);
+  }
+
+  function handleSelectVenue(venue) {
+    setSelectedVenue(venue);
+    setSelectedPlayPlayer(null);
+    setPlayTogetherOpen(true);
+  }
+
+  function handleUpgradePro() {
+    setIsPro(true);
+    setNotice("Selamat! SportMate Pro berhasil diaktifkan.");
   }
 
   const [swipeOffset, setSwipeOffset] = useState(0);
@@ -161,29 +235,54 @@ function App() {
   }
 
   function handleSwipeEnd() {
-    if (!swipeStart.current) return;
-
     if (swipeOffset > 100) {
       handleConnect();
     } else if (swipeOffset < -100) {
       handleSkip();
     }
 
-    swipeStart.current = null;
     setSwipeOffset(0);
     setIsSwiping(false);
+    swipeStart.current = null;
   }
 
   function handleConnect() {
     if (!currentPlayer) return;
 
-    setConnected((prev) =>
-      prev.some((p) => p.id === currentPlayer.id)
-        ? prev
-        : [...prev, currentPlayer],
-    );
+    // Hindari Connect player yang sudah terhubung.
+    if (connected.some((player) => player.id === currentPlayer.id)) {
+      return;
+    }
 
-    setPlayers((prev) => prev.filter((p) => p.id !== currentPlayer.id));
+    // Periksa batas friendlist Free dan Pro.
+    if (connected.length >= connectionLimit) {
+      setNotice(
+        isPro
+          ? ""
+          : "Batas Connect akun Free adalah 10 player. Upgrade ke Pro untuk Connect tanpa batas!",
+      );
+      return;
+    }
+    const today = getTodayJakarta();
+
+    const currentCount = dailyConnect.date === today ? dailyConnect.count : 0;
+
+    // Batas Connect harian yang sudah ada sebelumnya.
+    if (currentCount >= 100) {
+      setNotice("Batas Connect hari ini sudah tercapai. Coba lagi besok!");
+      return;
+    }
+
+    setConnected((prev) => [...prev, currentPlayer]);
+
+    setDailyConnect({
+      date: today,
+      count: currentCount + 1,
+    });
+
+    setPlayers((prev) =>
+      prev.filter((player) => player.id !== currentPlayer.id),
+    );
 
     setPlayerNotification(true);
 
@@ -241,6 +340,47 @@ function App() {
     event.target.value = "";
   }
 
+  const handleTogglePin = (playerId) => {
+    setPinnedPlayerIds((current) =>
+      current.includes(playerId)
+        ? current.filter((id) => id !== playerId)
+        : [...current, playerId],
+    );
+  };
+
+  const handleDeleteConnection = (playerId) => {
+    // connected berisi objek player, bukan ID.
+    setConnected((current) =>
+      current.filter((player) => player.id !== playerId),
+    );
+
+    // Hapus riwayat chat player tersebut.
+    setChatMessages((current) => {
+      const updated = { ...current };
+      delete updated[playerId];
+      return updated;
+    });
+
+    // Tutup percakapan jika player sedang dibuka.
+    setSelectedChat((current) => (current === playerId ? null : current));
+
+    // Hapus status pin.
+    setPinnedPlayerIds((current) => current.filter((id) => id !== playerId));
+  };
+
+  function handleCreateActivity(activity) {
+    setActivities((prev) => [...prev, activity]);
+
+    setPlayTogetherOpen(false);
+    setSelectedPlayPlayer(null);
+
+    changePage("Activity");
+    setNotice("Activity berhasil dibuat!");
+  }
+
+  const dailyConnectCount =
+    dailyConnect.date === getTodayJakarta() ? dailyConnect.count : 0;
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -251,7 +391,6 @@ function App() {
           activePage={activePage}
           changePage={changePage}
           playerNotification={playerNotification}
-          chatNotification={chatNotification}
         />
         <div className="sidebar-bottom">
           <div className="sidebar-tip">
@@ -370,6 +509,12 @@ function App() {
               sports={sports}
               onOpenChat={openChat}
               changePage={changePage}
+              pinnedPlayerIds={pinnedPlayerIds}
+              onTogglePin={handleTogglePin}
+              onDeleteConnection={handleDeleteConnection}
+              connectCountToday={dailyConnectCount}
+              onPlayTogether={handleOpenPlayTogether}
+              connectionLimit={connectionLimit}
             />
           )}
 
@@ -404,7 +549,16 @@ function App() {
               photoError={photoError}
               setNotice={setNotice}
               notice={notice}
+              isPro={isPro}
+              onUpgradePro={handleUpgradePro}
+              connectionLimit={connectionLimit}
             />
+          )}
+
+          {activePage === "Activity" && <Activity activities={activities} />}
+
+          {activePage === "Booking" && (
+            <Booking venues={demoVenues} onSelectVenue={handleSelectVenue} />
           )}
         </main>
       </div>
@@ -414,8 +568,22 @@ function App() {
         activePage={activePage}
         changePage={changePage}
         playerNotification={playerNotification}
-        chatNotification={chatNotification}
       />
+      {playTogetherOpen && (
+        <PlayTogetherModal
+          initialPlayer={selectedPlayPlayer}
+          initialVenue={selectedVenue}
+          connected={connected}
+          venues={demoVenues}
+          isPro={isPro}
+          onClose={() => {
+            setPlayTogetherOpen(false);
+            setSelectedPlayPlayer(null);
+            setSelectedVenue(null);
+          }}
+          onCreate={handleCreateActivity}
+        />
+      )}
       {imageToCrop && (
         <PhotoCropModal
           image={imageToCrop}

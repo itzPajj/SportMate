@@ -16,6 +16,9 @@ function Profile({
   photoError,
   setNotice,
   notice,
+  isPro,
+  onUpgradePro,
+  connectionLimit,
 }) {
   const [activeTab, setActiveTab] = useState("edit");
 
@@ -60,9 +63,7 @@ function Profile({
     <section className="profile-page">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">
-            Atur bagaimana player lain melihat kamu
-          </p>
+          <p className="eyebrow">Atur bagaimana player lain melihat kamu</p>
           <h1>Profil & Pengaturan</h1>
         </div>
         <span className="saved-pill">☁ Tersimpan di perangkat</span>
@@ -97,9 +98,7 @@ function Profile({
               {formData.age || "22"} tahun · {formData.location}
             </p>
 
-            <p className="profile-bio">
-              {formData.bio || "Belum ada bio."}
-            </p>
+            <p className="profile-bio">{formData.bio || "Belum ada bio."}</p>
 
             <div className="profile-stats">
               <span>
@@ -138,6 +137,16 @@ function Profile({
               }}
             >
               ♧ Olahraga
+            </button>
+
+            <button
+              className={activeTab === "settings" ? "active" : ""}
+              onClick={() => {
+                setActiveTab("settings");
+                setNotice("");
+              }}
+            >
+              ⚙ Pengaturan
             </button>
           </div>
 
@@ -186,9 +195,7 @@ function Profile({
                   Nama
                   <input
                     value={formData.name}
-                    onChange={(e) =>
-                      updateField("name", e.target.value)
-                    }
+                    onChange={(e) => updateField("name", e.target.value)}
                   />
                 </label>
 
@@ -198,9 +205,7 @@ function Profile({
                     type="number"
                     min="1"
                     value={formData.age}
-                    onChange={(e) =>
-                      updateField("age", e.target.value)
-                    }
+                    onChange={(e) => updateField("age", e.target.value)}
                   />
                 </label>
 
@@ -225,9 +230,7 @@ function Profile({
                   Bio singkat
                   <textarea
                     value={formData.bio}
-                    onChange={(e) =>
-                      updateField("bio", e.target.value)
-                    }
+                    onChange={(e) => updateField("bio", e.target.value)}
                     maxLength={150}
                   />
                   <small>{formData.bio.length}/150 karakter</small>
@@ -235,10 +238,7 @@ function Profile({
               </div>
 
               <div className="form-footer">
-                <button
-                  className="primary-button"
-                  onClick={saveProfile}
-                >
+                <button className="primary-button" onClick={saveProfile}>
                   ✓ Simpan perubahan
                 </button>
               </div>
@@ -249,8 +249,8 @@ function Profile({
             <>
               <h2>Olahraga favorit</h2>
               <p className="form-help">
-                Pilih olahraga yang kamu sukai atau sering kamu mainkan.
-                Partner bisa melihat pilihan olahraga ini di profilmu.
+                Pilih olahraga yang kamu sukai atau sering kamu mainkan. Partner
+                bisa melihat pilihan olahraga ini di profilmu.
               </p>
 
               <div className="sport-chips">
@@ -261,9 +261,7 @@ function Profile({
                     <button
                       key={sport}
                       type="button"
-                      className={`sport-chip ${
-                        selected ? "selected" : ""
-                      }`}
+                      className={`sport-chip ${selected ? "selected" : ""}`}
                       aria-pressed={selected}
                       onClick={() => toggleProfileSport(sport)}
                     >
@@ -279,14 +277,85 @@ function Profile({
               </p>
 
               <div className="form-footer">
-                <button
-                  className="primary-button"
-                  onClick={saveProfile}
-                >
+                <button className="primary-button" onClick={saveProfile}>
                   ✓ Simpan olahraga
                 </button>
               </div>
             </>
+          )}
+
+          {activeTab === "settings" && (
+            <div className="profile-settings">
+              <h2>Pengaturan Akun</h2>
+              <p className="form-help">
+                Kelola akun dan keanggotaan SportMate kamu.
+              </p>
+
+              <div className={`pro-card ${isPro ? "pro-active" : ""}`}>
+                <div className="pro-card-header">
+                  <div>
+                    <span className="pro-kicker">✦ SPORTMATE MEMBERSHIP</span>
+                    <h2>SportMate Pro</h2>
+                  </div>
+
+                  <span className="pro-crown">♛</span>
+                </div>
+
+                <p>
+                  Dapatkan lebih banyak teman olahraga dan keuntungan eksklusif
+                  saat booking lapangan.
+                </p>
+
+                <div className="pro-benefits">
+                  <div>
+                    <span>✓</span>
+                    Maksimal 50 teman di Player
+                  </div>
+
+                  <div>
+                    <span>✓</span>
+                    Diskon booking lapangan 10% dari harga booking
+                  </div>
+
+                  <div>
+                    <span>✓</span>
+                    Buat dan kelola Activity
+                  </div>
+                </div>
+
+                <div className="pro-status">
+                  <div>
+                    <small>Status Membership</small>
+                    <strong>
+                      {isPro ? "SportMate Pro Aktif" : "Free Plan"}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <small>Friendlist</small>
+                    <strong>
+                      {connected.length}/{connectionLimit}
+                    </strong>
+                  </div>
+                </div>
+
+                {!isPro ? (
+                  <button className="pro-upgrade-button" onClick={onUpgradePro}>
+                    ♛ SportMate Pro Rp19.900/bulan
+                  </button>
+                ) : (
+                  <div className="pro-active-message">
+                    ✓ Kamu sudah menjadi member SportMate Pro!
+                  </div>
+                )}
+
+                <small className="pro-demo-note">
+                  {isPro
+                    ? "Status Pro aktif dalam simulasi prototype."
+                    : "Upgrade saat ini merupakan simulasi untuk prototype."}
+                </small>
+              </div>
+            </div>
           )}
 
           {notice && (

@@ -1,15 +1,16 @@
+
 function Navbar({
   mobile = false,
   activePage,
   changePage,
   playerNotification,
-  chatNotification,
 }) {
   const navItems = [
-    { name: "Discover", icon: "◉" },
-    { name: "Player", icon: "♟" },
-    { name: "Chat", icon: "☏" },
     { name: "Profile", icon: "♙" },
+    { name: "Player", icon: "♟" },
+    { name: "Discover", icon: "◉" },
+    { name: "Activity", icon: "▦" },
+    { name: "Booking", icon: "⌖" },
   ];
 
   return (
@@ -21,16 +22,14 @@ function Navbar({
         <button
           key={item.name}
           onClick={() => changePage(item.name)}
-          className={`nav-link ${activePage === item.name ? "active" : ""}`}
+          className={`nav-link ${
+            activePage === item.name ? "active" : ""
+          }`}
         >
           <span className="nav-icon">{item.icon}</span>
           <span>{item.name}</span>
 
           {item.name === "Player" && playerNotification && (
-            <span className="notification-dot"></span>
-          )}
-
-          {item.name === "Chat" && chatNotification && (
             <span className="notification-dot"></span>
           )}
         </button>
